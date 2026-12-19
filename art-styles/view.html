@@ -1,0 +1,22 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Cat Cleanup – art style</title>
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #111; }
+    canvas { display: block; }
+    #ui { display: none; position: fixed; top: 12px; left: 12px; padding: 10px 14px; border-radius: 10px;
+      background: rgba(0,0,0,.6); color: #fff; font: 13px/1.6 system-ui, sans-serif; }
+    #ui a { color: #ccc; margin-right: 12px; text-decoration: none; }
+    #ui a.on { color: #ffd166; font-weight: 600; }
+  </style>
+  <script type="importmap">
+    { "imports": { "three": "../vendor/three/three.module.js", "three/addons/": "../vendor/three/addons/" } }
+  </script>
+</head>
+<body>
+  <div id="ui"></div>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

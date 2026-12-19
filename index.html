@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Cat Cleanup</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="src/style.css">
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
+  </script>
+</head>
+<body>
+  <div id="hud">
+    <div id="top">
+      <div id="timer"></div>
+      <div id="meter"><div id="meter-fill"></div><span id="meter-label">Mess 0%</span></div>
+      <div id="score"></div>
+    </div>
+    <div id="counts"></div>
+    <div id="combo"><div class="lbl"></div><div class="bar"><i></i></div></div>
+    <div id="goals"></div>
+    <div id="trophy"></div>
+    <div id="shutter"></div>
+    <div id="feed"></div>
+    <div id="crosshair"></div>
+    <div id="prompt"></div>
+    <div id="toast"></div>
+    <div id="cheer"></div>
+    <div id="toolbar"></div>
+    <div id="flash"></div>
+  </div>
+  <div id="overlay"><div id="panel"></div></div>
+  <script>
+    // Browsers refuse to load ES modules from file:// URLs, so explain instead of showing a blank page.
+    if (location.protocol === 'file:') {
+      document.getElementById('hud').style.display = 'none';
+      document.getElementById('overlay').style.display = 'flex';
+      document.getElementById('panel').innerHTML =
+        '<h1>Almost there!</h1><p>Browsers block games like this from running straight off the disk.</p>' +
+        '<p>In a terminal, run:</p><p><kbd>cd ~/cat-cleanup &amp;&amp; python3 serve.py</kbd></p>' +
+        '<p>then open <a href="http://localhost:8765/">http://localhost:8765/</a></p>';
+    }
+  </script>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

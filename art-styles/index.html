@@ -1,0 +1,74 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Cat Cleanup – Art Style Options</title>
+  <style>
+    body { margin: 0; background: #1b1a1f; color: #eee; font: 15px/1.5 system-ui, sans-serif; }
+    header { padding: 28px 40px 8px; }
+    h1 { margin: 0 0 4px; font-size: 26px; }
+    header p { margin: 0; color: #aaa; }
+    .style { margin: 24px 40px 40px; padding: 20px; background: #26252c; border-radius: 14px; }
+    .style h2 { margin: 0 0 4px; font-size: 20px; }
+    .style h2 span { color: #ffd166; margin-right: 8px; }
+    .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 14px 0; }
+    .shots img { width: 100%; border-radius: 8px; display: block; cursor: zoom-in; }
+    .meta { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 20px; }
+    .meta h4 { margin: 0 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: #888; }
+    .meta ul { margin: 0; padding-left: 18px; }
+    a.live { display: inline-block; margin-top: 10px; color: #1b1a1f; background: #ffd166; padding: 6px 14px;
+      border-radius: 8px; text-decoration: none; font-weight: 600; }
+    #zoom { position: fixed; inset: 0; background: rgba(0,0,0,.9); display: none; align-items: center; justify-content: center; cursor: zoom-out; }
+    #zoom img { max-width: 96vw; max-height: 96vh; }
+  </style>
+</head>
+<body>
+<header>
+  <h1>Cat Cleanup: art style options</h1>
+  <p>Same room, same three cats (Mochi on the couch, Biscuit by the litter box, Pixel on the shelf), same messes, rendered in five styles.
+     Left: wide gameplay view. Right: close-up. Click an image to enlarge, or "Open live" to orbit around it.</p>
+</header>
+<div id="list"></div>
+<div id="zoom" onclick="this.style.display='none'"><img></div>
+<script>
+const STYLES = [
+  ['lowpoly', 'A', 'Cozy Low-Poly',
+   'Faceted flat shading, warm pastel palette, soft sun and lamp light. Feels like a calm indie game.',
+   ['Fastest to build and iterate on', 'Runs on anything (great for web)', 'Easy to add assets in a consistent style'],
+   ['Can look generic without a strong palette', 'Fur/glass read less "gross" (could be a plus)']],
+  ['toon', 'B', 'Cel-Shaded Cartoon',
+   'Three-band toon lighting, ink outlines, saturated colors. Saturday-morning-cartoon energy suits chaotic cats.',
+   ['Most readable: messes pop against surfaces', 'Strong personality, great for comedy', 'Cheap to render'],
+   ['Outlines need care on thin objects', 'Small details (fur bits) need bold colors']],
+  ['clay', 'C', 'Soft Clay Diorama',
+   'Very rounded shapes, matte pastel materials, soft environment lighting. Toy-like and very cozy.',
+   ['Cute and distinctive, cats look like plush toys', 'Forgiving: simple shapes still look polished', 'Messes feel cute, not gross'],
+   ['Needs rounded models (more geometry)', 'Low contrast can hide small messes, needs highlight outlines']],
+  ['realistic', 'D', 'Grounded Realistic (PBR)',
+   'Physically based materials: wood-grain floor, woven fabric with sheen, transmissive glass, tabby fur. Shows individual hairs on the couch.',
+   ['Most satisfying "before vs after" cleaning', 'Individual fur strands and glass glints', 'Tactile, immersive first-person feel'],
+   ['Heaviest to render and author', 'Primitive cats look off next to realistic props (would need real cat models)']],
+  ['psx', 'E', 'Retro 32-bit (PS1-style)',
+   'Low resolution, jittery vertex snapping, tiny nearest-filtered textures, color banding and fog. Moody and nostalgic.',
+   ['Very distinctive and trendy in indie games', 'Hides low-detail art and is cheap to make', 'Could lean into a funny "cat horror" tone'],
+   ['Small messes (fur, shards) get hard to see', 'Darker, less cozy']],
+];
+document.getElementById('list').innerHTML = STYLES.map(([id, letter, name, blurb, pros, cons]) => `
+  <section class="style">
+    <h2><span>${letter}</span>${name}</h2>
+    <div class="shots">
+      <img src="shots/${id}.png" alt="${name} wide">
+      <img src="shots/${id}-close.png" alt="${name} close-up">
+    </div>
+    <div class="meta">
+      <div><h4>Look</h4>${blurb}<br><a class="live" href="view.html?style=${id}">Open live ↗</a></div>
+      <div><h4>Pros</h4><ul>${pros.map(p => `<li>${p}</li>`).join('')}</ul></div>
+      <div><h4>Cons</h4><ul>${cons.map(p => `<li>${p}</li>`).join('')}</ul></div>
+    </div>
+  </section>`).join('');
+document.querySelectorAll('.shots img').forEach(img => img.onclick = () => {
+  const z = document.getElementById('zoom'); z.querySelector('img').src = img.src; z.style.display = 'flex';
+});
+</script>
+</body>
+</html>
