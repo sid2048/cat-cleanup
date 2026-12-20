@@ -1,4 +1,4 @@
-"""Stdlib-only Chrome DevTools client for playtesting (Chrome must listen on :9222, e.g. `meta browser.page launch`).
+"""Stdlib-only Chrome DevTools client for playtesting (Chrome must listen on :9222, or $CDP_PORT; e.g. `meta browser.page launch [-p PORT]`).
 usage:
   python3 tools/cdp.py goto <url> [wait_s]     navigate, report console errors/exceptions during load
   python3 tools/cdp.py eval '<js>'            evaluate JS (promises awaited), print JSON result + errors
@@ -7,7 +7,7 @@ usage:
 """
 import base64, json, os, socket, struct, sys, time, urllib.request
 
-PORT = 9222
+PORT = int(os.environ.get('CDP_PORT', 9222))  # CDP_PORT=9333 to drive a second browser
 
 class WS:
     def __init__(self, url):

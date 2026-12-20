@@ -1,4 +1,4 @@
-// First-person controller: pointer-lock look, WASD, circle-vs-AABB collision, glass slowdown.
+// First-person controller: pointer-lock look, WASD (or the touch joystick), circle-vs-AABB collision, glass slowdown.
 import * as THREE from 'three';
 import { clamp } from './gfx.js';
 
@@ -25,8 +25,19 @@ export class Player {
   }
   update(dt) {
     const k = this.keys;
-    const f = (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0);
-    const r = (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0);
+    let f = (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0);
+    let r = (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0);
+    let run = k.ShiftLeft || k.ShiftRight;
+    // touch joystick (x right, y down, each -1..1): analog walk past a small dead zone, run at full throw
+    const st = this.stick;
+    if (st && !f && !r) {
+      const m = Math.hypot(st.x, st.y);
+      if (m > 0.12) {
+        const s = Math.min(1, (m - 0.12) / 0.7) / m;
+        f = -st.y * s; r = st.x * s;
+        run = run || m > 0.97;
+      }
+    }
     const sy = Math.sin(this.yaw), cy = Math.cos(this.yaw);
     const wish = new THREE.Vector3(-sy * f + cy * r, 0, -cy * f - sy * r);
     if (wish.lengthSq() > 1) wish.normalize();
@@ -34,7 +45,7 @@ export class Player {
     const hurt = this.game.messes.hurtNear(this.pos, 0.32); // dirt, leaves and tape don't hurt
     const onGlass = !!hurt;
     const crouching = k.KeyC || k.ControlLeft || this.crouchTarget > 0;
-    const speed = (k.ShiftLeft || k.ShiftRight ? 4.6 : 2.9) * (this.speedMul || 1) * (onGlass ? 0.4 : 1) * (crouching ? 0.5 : 1);
+    const speed = (run ? 4.6 : 2.9) * (this.speedMul || 1) * (onGlass ? 0.4 : 1) * (crouching ? 0.5 : 1);
     const eyeGoal = this.crouchTarget > 0 ? this.crouchTarget : crouching ? 1.0 : 1.6;
     const oldEye = this.eye;
     this.eye += (eyeGoal - this.eye) * (1 - Math.exp(-8 * dt));

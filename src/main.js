@@ -15,6 +15,7 @@ import { Tools, REACH } from './tools.js';
 import { Player } from './player.js';
 import { HUD } from './hud.js';
 import { Sfx } from './audio.js';
+import { TouchControls, wantsTouch, touchText } from './touch.js';
 
 // the guests' arrival: when things happen (s); where the cats wait and the camera shots come from the level (W.outro)
 const OUTRO = { doorAt: 1.6, partyAt: 9.5, wideAt: 5.2, cardAt: 13 };
@@ -29,10 +30,12 @@ const _sphere = new THREE.Sphere(), _hit = new THREE.Vector3();
 class Game {
   constructor() {
     const r = (this.renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }));
-    r.setPixelRatio(Math.min(devicePixelRatio, 2));
+    // phones and tablets: fewer pixels and cheaper shadows (their screens are dense; the GPU isn't)
+    const touchy = wantsTouch();
+    r.setPixelRatio(Math.min(devicePixelRatio, touchy ? 1.5 : 2));
     r.setSize(innerWidth, innerHeight);
     r.shadowMap.enabled = true;
-    r.shadowMap.type = THREE.PCFSoftShadowMap;
+    r.shadowMap.type = touchy ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
     r.toneMapping = THREE.ACESFilmicToneMapping;
     r.toneMappingExposure = 1.1;
     r.outputColorSpace = THREE.SRGBColorSpace;
@@ -68,6 +71,7 @@ class Game {
     this.player = new Player(this);
     this.tools = new Tools(this, this.vmRoot);
     this.hud = new HUD(this);
+    this.touchCtl = new TouchControls(this);
     // endless mode lets you pick any three cats you've met; otherwise it's the level's lineup
     const pickCats = (Q.get('cats') || '').split(',').filter((n) => CAT_DEFS.some((d) => d.name === n));
     const names = this.mode === 'endless' && pickCats.length === 3 ? pickCats : this.level.cats;
@@ -204,11 +208,23 @@ class Game {
     this.state = 'playing';
     this.hud.overlay('');
     this.lock();
+    if (this.touch) this.goFullscreen();
     if (this.mode === 'endless') this.notify(`♾️ Endless mode: keep ${this.level.name} under control as long as you can!`);
     else this.notify(`🏠 You're home. Guests arrive in ${Math.round(this.level.shift / 60)} minutes. Clean up after the cats!`);
   }
+  // phones: hide the browser bars and prefer landscape (Android; iOS Safari ignores both, which is fine)
+  goFullscreen() {
+    const d = document.documentElement;
+    if (document.fullscreenElement || !d.requestFullscreen) return;
+    try {
+      d.requestFullscreen({ navigationUI: 'hide' })
+        .then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {}))
+        .catch(() => {});
+    } catch (e) { /* not allowed here */ }
+  }
+  get touch() { return !!(this.touchCtl && this.touchCtl.on); }
   lock() {
-    if (this.noLock) return;
+    if (this.noLock || this.touch) return;
     const el = this.renderer.domElement;
     try { const p = el.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* ignore */ }
   }
@@ -217,8 +233,20 @@ class Game {
     this.state = 'paused';
     this.lmb = false;
     this.audio.silenceLoops();
-    this.hud.overlay(`<h1>Paused</h1><p>The cats are not paused in spirit.</p><button id="resume">Resume</button>`);
+    this.hud.overlay(`<h1>Paused</h1><p>The cats are not paused in spirit.</p><button id="resume">Resume</button>
+      <p class="pause-row"><button id="sound" class="small">${this.audio.muted ? '🔇 Sound off' : '🔊 Sound on'}</button> <button id="quit" class="small">Quit to menu</button></p>`);
     document.getElementById('resume').onclick = () => this.resume();
+    document.getElementById('sound').onclick = (e) => { this.audio.muted = !this.audio.muted; this.audio.silenceLoops(); e.target.textContent = this.audio.muted ? '🔇 Sound off' : '🔊 Sound on'; };
+    document.getElementById('quit').onclick = () => this.quitToMenu();
+  }
+  // abandon the shift (nothing is saved) and go back to the main menu
+  quitToMenu() {
+    if (this.party.active) { this.party.active = false; this.audio.music(false); }
+    this.events.reset();
+    this.audio.silenceLoops();
+    this.lmb = false;
+    this.state = 'menu';
+    this.showMenu();
   }
   resume() {
     this.state = 'playing';
@@ -286,16 +314,18 @@ class Game {
     const st = R.stars;
     const reward = endless ? `⭐ <b>+${st.total}</b> stars <small>(survival ${st.fromTime}, score ${st.fromScore})</small>`
       : `⭐ <b>+${st.total}</b> stars <small>(score ${st.fromScore}, grade ${st.gradeBonus}, bonus goals ${st.objectives})</small>`;
-    const goals = endless ? '' : `<div class="goal-result">${this.objectives.map((o) => `<div>${o.state === 'done' ? '✅' : '❌'} ${o.text}</div>`).join('')}</div>`;
+    const goals = endless ? '' : `<div class="goal-result">${this.objectives.map((o) => `<div>${o.state === 'done' ? '✅' : '❌'} ${this.touch ? touchText(o.text) : o.text}</div>`).join('')}</div>`;
     const next = LEVELS[LEVELS.indexOf(this.level) + 1];
     const canNext = !endless && won && next && Save.d.unlocked.includes(next.id);
     this.hud.el.overlay.classList.toggle('side', !!this.outro);
-    this.hud.overlay(`
+    // ec-buttons come last on big screens; short screens (phones) move them up under the result so there's no scrolling
+    this.hud.overlay(`<div class="endcard"><div class="ec-head">
       ${endless ? `<div class="grade gA">♾️</div>` : `<div class="grade g${grade}">${grade}</div>`}
       <h1>${endless ? `You lasted ${clock(this.elapsed)}` : won ? 'The guests have arrived!' : 'Total cat-astrophe'}</h1>
       <p>${msg}</p>
       <div class="reward">${reward}<br>You have <b>${Save.d.stars}</b> ⭐ to spend in the shop</div>
       ${R.newLevel ? `<p>🔓 <b>New level unlocked: ${R.newLevel.icon} ${R.newLevel.name}</b></p>` : ''}
+      </div><div class="ec-details">
       ${goals}
       <table>
         <tr><td>Score</td><td><b>${this.score}</b></td></tr>
@@ -308,8 +338,8 @@ class Game {
         <tr><td>Best combo</td><td>×${s.bestMult}</td></tr>
         <tr><td>Cat cuddles</td><td>${s.cuddles.toFixed(0)}s</td></tr>
         <tr><td>✨ Spotless moments</td><td>${s.spotless}</td></tr>
-      </table>
-      ${canNext ? `<button id="next">Next: ${next.icon} ${next.name} ▶</button> ` : ''}<button id="again">Play again</button> <button id="tomenu">Menu</button>`);
+      </table></div>
+      <div class="ec-buttons">${canNext ? `<button id="next">Next: ${next.icon} ${next.name} ▶</button> ` : ''}<button id="again">Play again</button> <button id="tomenu">Menu</button></div></div>`);
     document.getElementById('again').onclick = () => this.start();
     document.getElementById('tomenu').onclick = () => { this.resetOutroScene(); this.state = 'menu'; this.showMenu(); };
     if (canNext) document.getElementById('next').onclick = () => this.goLevel(next.id);
@@ -392,7 +422,7 @@ class Game {
     if (!O.card && O.t >= OUTRO.cardAt) { O.card = true; this.showCard(); }
   }
 
-  showMenu() { buildMenu(this); }
+  showMenu() { this.menuTab = 'home'; buildMenu(this); }
   // shown after switching level (the page reloaded): a click here also unlocks audio + pointer lock
   showBriefing() {
     const L = this.level, endless = this.mode === 'endless';
@@ -419,6 +449,7 @@ class Game {
       if (e.button === 0) { this.lmb = true; if (!this.petting) this.tools.current.onDown(this.aim); }
       if (e.button === 2) this.clap();
     });
+    this.renderer.domElement.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch' && this.state === 'outro' && this.skipOutro) this.skipOutro(); });
     addEventListener('mouseup', (e) => { if (e.button === 0) this.lmb = false; });
     addEventListener('contextmenu', (e) => e.preventDefault());
     addEventListener('keydown', (e) => {
@@ -429,9 +460,7 @@ class Game {
       if (e.code === 'KeyR') this.tools.current.onReload();
       if (e.code === 'KeyF' && !e.repeat) this.takePhoto();
       if (e.code === 'KeyT' && !e.repeat) this.gadgets.giveTreat();
-      if (e.code === 'KeyE' && !e.repeat && this.aim.kind === 'bowl' && !this.aim.cat) this.fillBowl();
-      if (e.code === 'KeyE' && !e.repeat && this.aim.kind === 'boombox' && !this.aim.cat) this.startParty();
-      if (e.code === 'KeyE' && !e.repeat && (this.aim.kind === 'phone' || this.aim.kind === 'printer')) this.events.interact(this.aim.kind);
+      if (e.code === 'KeyE' && !e.repeat) this.interact();
       if (e.code === 'KeyM') { this.audio.muted = !this.audio.muted; this.audio.silenceLoops(); this.hud.toast(this.audio.muted ? 'Muted' : 'Sound on'); }
     });
     addEventListener('keyup', (e) => (P.keys[e.code] = false));
@@ -442,7 +471,11 @@ class Game {
       this.tools.select((this.tools.idx + (e.deltaY > 0 ? 1 : -1) + n) % n);
     });
     document.addEventListener('pointerlockchange', () => {
-      if (!document.pointerLockElement && this.state === 'playing' && !this.noLock) this.pause();
+      if (!document.pointerLockElement && this.state === 'playing' && !this.noLock && !this.touch) this.pause();
+    });
+    // switching apps / tabs (phones never lose pointer lock, they just go to the background)
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && this.state === 'playing') this.pause();
     });
   }
 
@@ -522,6 +555,24 @@ class Game {
       return B.level > 0.95 ? 'The food bowl is full' : `Press <b>E</b> to fill the food bowl (${Math.round(B.level * 100)}%)`;
     }
     return this.tools.current.prompt(aim);
+  }
+  // E (or the touch ✋ button): the one-shot interactions. Petting is "hold E" and handled in updatePetting
+  interact() {
+    const a = this.aim;
+    if (a.kind === 'bowl' && !a.cat) this.fillBowl();
+    if (a.kind === 'boombox' && !a.cat) this.startParty();
+    if (a.kind === 'phone' || a.kind === 'printer') this.events.interact(a.kind);
+  }
+  // what E / ✋ would do right now (labels the touch button); on = it would actually do something
+  contextAction() {
+    const a = this.aim, c = this.petting || a.cat, P = this.party, ev = this.events.cur;
+    if (this.petting) return { icon: '💕', label: 'Petting…', on: true };
+    if (c && !this.tools.current.busy && c.canPet() === true && a.catDist <= PET_REACH) return { icon: '🤚', label: `Pet ${c.name}`, on: true };
+    if (a.kind === 'bowl' && !a.cat) return { icon: '🍽️', label: 'Fill bowl', on: this.world.bowl.level <= 0.95 };
+    if (a.kind === 'boombox' && !a.cat) return { icon: '🎶', label: P.active ? 'Party on!' : P.cd > 0 ? `${Math.ceil(P.cd)}s` : 'Party!', on: !P.active && P.cd <= 0 };
+    if (a.kind === 'phone' && ev && ev.kind === 'phone') return { icon: '📞', label: 'Answer', on: true };
+    if (a.kind === 'printer' && ev && ev.kind === 'printer') return { icon: '🖨️', label: 'Cancel', on: true };
+    return null;
   }
   fillBowl() {
     const B = this.world.bowl;
@@ -916,6 +967,7 @@ class Game {
       this.camera.position.copy(mc.pos);
       this.camera.lookAt(mc.look);
     }
+    this.touchCtl.update();
     this.render();
   }
 

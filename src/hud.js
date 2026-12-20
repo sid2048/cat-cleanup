@@ -1,4 +1,5 @@
 // DOM overlay: timer, mess meter, score, toolbar, prompt, notification feed, menus.
+import { touchText } from './touch.js';
 const $ = (id) => document.getElementById(id);
 
 export class HUD {
@@ -19,6 +20,8 @@ export class HUD {
       return d;
     });
     this.last = {};
+    this.goalsAt = 0;
+    this.el.goals.addEventListener('pointerdown', () => { this.goalsOpenUntil = performance.now() + 6000; });
   }
   set(key, el, prop, val) {
     if (this.last[key] === val) return;
@@ -55,20 +58,27 @@ export class HUD {
     }
     // shift objectives
     const goals = g.objectives || [];
-    this.set('goals', e.goals, 'innerHTML', goals.length ? '<b>BONUS GOALS ⭐</b>' + goals.map((o) =>
-      `<div class="${o.state}">${o.state === 'done' ? '✅' : o.state === 'failed' ? '❌' : '⬜'} ${o.text}</div>`).join('') : '');
+    const sig = goals.map((o) => o.state).join();
+    if (sig !== this.goalSig) { this.goalSig = sig; this.goalsAt = g.elapsed; }
+    // touch screens: the list shrinks to a chip after a few seconds; it pops open when a goal changes, or on a tap
+    const mini = g.touch && g.elapsed - this.goalsAt > 6 && !(this.goalsOpenUntil > performance.now());
+    const done = goals.filter((o) => o.state === 'done').length;
+    this.set('goals', e.goals, 'innerHTML', !goals.length ? '' : mini ? `<b>BONUS GOALS ⭐ ${done}/${goals.length}</b>` : '<b>BONUS GOALS ⭐</b>' + goals.map((o) =>
+      `<div class="${o.state}">${o.state === 'done' ? '✅' : o.state === 'failed' ? '❌' : '⬜'} ${g.touch ? touchText(o.text) : o.text}</div>`).join(''));
+    e.goals.classList.toggle('mini', mini);
     g.tools.list.forEach((t, i) => {
       this.slots[i].classList.toggle('on', i === g.tools.idx);
-      this.set('st' + i, this.slots[i].lastChild, 'textContent', t.status());
+      this.set('st' + i, this.slots[i].lastChild, 'textContent', g.touch ? touchText(t.status()) : t.status());
     });
     // the laser dot is its own crosshair
     this.set('xh', e.crosshair.style, 'visibility', g.laser && g.laser.active ? 'hidden' : 'visible');
-    this.set('prompt', e.prompt, 'innerHTML', g.promptFor(aim) || '');
+    const pr = g.promptFor(aim) || '';
+    this.set('prompt', e.prompt, 'innerHTML', g.touch ? touchText(pr) : pr);
   }
   notify(text) {
     const d = document.createElement('div');
     d.className = 'note';
-    d.innerHTML = text;
+    d.innerHTML = this.game.touch ? touchText(text) : text;
     this.el.feed.prepend(d);
     setTimeout(() => d.classList.add('out'), 4200);
     setTimeout(() => d.remove(), 5000);
@@ -76,7 +86,7 @@ export class HUD {
   }
   toast(text) {
     const t = this.el.toast;
-    t.textContent = text;
+    t.textContent = this.game.touch ? touchText(text).replace(/<[^>]+>/g, '') : text;
     t.classList.remove('show');
     void t.offsetWidth;
     t.classList.add('show');
@@ -118,6 +128,7 @@ export class HUD {
   // wide: the tabbed main menu; every other panel (pause, briefing, end card) is the narrow card
   overlay(html, wide = false) {
     this.el.panel.classList.toggle('wide', wide);
+    this.el.panel.onclick = null; // the menu sets its own
     this.el.panel.innerHTML = html;
     this.el.overlay.style.display = html ? 'flex' : 'none';
     this.el.hud.style.visibility = (html && this.game.state === 'menu') || this.game.state === 'outro' ? 'hidden' : 'visible';

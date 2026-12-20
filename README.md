@@ -1,4 +1,4 @@
-# Cat Cleanup
+# Purrfectly Spotless
 
 A first-person Three.js game: three cats, one home, five minutes until your guests arrive. Four levels, eight cats, random events, a shop, a photo album, trophies and an endless mode.
 
@@ -11,6 +11,16 @@ open http://localhost:8765/
 
 No build step or Node needed. It uses native ES modules plus an import map, and Three.js r170 is vendored in `vendor/three/`.
 
+### Play or share without a server
+
+```sh
+python3 tools/bundle.py   # -> dist/index.html (~1.8 MB, everything inlined)
+```
+
+Browsers won't load ES modules from `file://`, so the top-level `index.html` needs the server. `dist/index.html` is the whole game in one file: three.js, every module, the CSS and the poster image. Double-click it, or send it to someone. The bundler wraps each module in a function and rewrites `import`/`export` into a tiny registry, so it only understands the forms the code uses: `import * as X`, `import { a, b as c }`, `export const|let|function|class` and `export { … }`. It stops with an error on anything else. Re-run it after changing the game.
+
+To host the game instead, upload `index.html`, `src/`, `vendor/` and `assets/` (or just the single file) to any static web host. Saves live in each player's browser (`localStorage`), so there is no backend.
+
 ## Controls
 
 | Input | Action |
@@ -20,7 +30,7 @@ No build step or Node needed. It uses native ES modules plus an import map, and 
 | 1–6, mouse wheel | switch tool |
 | LMB | use tool (hold for roller, broom, spray, laser) |
 | E (hold) | pet the cat under the crosshair: it purrs, calms down and makes fewer messes; petting a cat mid wind-up saves the item |
-| E (at the bowl) | fill the food bowl by the fridge |
+| E (at the bowl) | fill the food bowl |
 | E (at the boombox) | start a 🎶 dance party (recharges in 75 s) |
 | E (phone / printer) | answer the ringing phone / cancel a runaway print job |
 | F | take a photo of the cat under the crosshair (album) |
@@ -29,6 +39,23 @@ No build step or Node needed. It uses native ES modules plus an import map, and 
 | C / Ctrl | crouch (you also crouch or kneel automatically to pet low cats, roll cushions and scrub spills) |
 | R | tear off a full lint-roller sheet |
 | M | mute |
+| Esc | pause (with sound on/off and quit to menu) |
+
+### Phones and tablets
+
+Touch controls switch on automatically on touch devices (or with `?touch=1`; `?touch=0` forces them off). A laptop with a touchscreen switches them on at the first touch, and the keyboard and mouse keep working.
+
+| Touch | Action |
+|---|---|
+| Left half of the screen | floating joystick: walk; push it all the way out to run |
+| Right half of the screen | drag to look around |
+| **USE** (big button) | use the tool in your hand; hold it for the roller, broom, spray and laser, and drag it to keep aiming |
+| **✋** | pet (hold), fill the bowl, start a party, answer the phone, cancel the printer. The label shows what it'll do |
+| 👏 📸 🐟 🧻↻ | clap, photo, treat (with the upgrade), fresh lint sheet (shows while the roller has fur on it) |
+| Tool bar | tap to switch tools |
+| ⏸ | pause: sound on/off, quit to menu. Switching apps pauses too |
+
+On phones the shift goes fullscreen (Android), the HUD is compacted, the bonus goals fold into a chip (tap it to open), and the game renders at up to 1.5× pixel density with cheaper shadows. Landscape works best; portrait shows a dismissible hint and rearranges the buttons.
 
 ## Levels
 
@@ -119,7 +146,8 @@ src/nav.js      grid A* for cats on the floor (elevated spots are reached by scr
 src/messes.js   fur (instanced), poop (+ stink lines, flies), stains/puddles, shards, knockable items, mess meter weights
 src/tools.js    the 6 tools (incl. laser pointer): idle viewmodels (overlay scene) + world-space rigs while in use (roller rolls on the cushion,
                 broom sweeps, towel wipes, scoop/dustpan reach out and tip into the trash), petting hand
-src/player.js   FPS controller + collision, glass slowdown
+src/player.js   FPS controller + collision, glass slowdown (keys or the touch joystick)
+src/touch.js    touch controls: joystick, look drag, USE / ✋ / clap / photo / treat / sheet / pause buttons, touch wording
 src/hud.js      DOM HUD + menus (incl. the spotless banner);  src/audio.js procedural WebAudio SFX + cat voice synth (SHAPES);  src/gfx.js low-poly palette/helpers
 ```
 
@@ -135,5 +163,7 @@ python3 tools/cdp.py eval "$(cat tools/test_tools.js)"      # exercises every cl
 python3 tools/cdp.py eval "($(cat tools/sim.js))(300)"       # idle-shift balance simulation
 python3 tools/cdp.py eval "($(cat tools/pose_preview.js))(['sit','loaf','swipe'])"; python3 tools/cdp.py shot out.png
 ```
+
+Mobile: `CDP_PORT=9471 python3 tools/mobile_test.py` emulates a phone in one DevTools session (screen size, coarse pointer, multi-touch) and plays through real touch events: menus, joystick, look, both thumbs at once, every button, pause/quit, the guests' arrival, end cards, portrait, a tablet and a level switch. It runs about 75 checks, saves screenshots to `/tmp/mob`, and exits non-zero on any failure. `cdp.py` and `mobile_test.py` read `CDP_PORT` (default 9222), so they can drive their own browser (`meta browser.page launch -p 9471 …`).
 
 In the page, `window.game.debug` provides `start()`, `step(sec)`, `lookAt(px,pz,tx,ty,tz)`, `useTool(i,sec)`, `laser(x,z,sec)` and `cat(name)`.

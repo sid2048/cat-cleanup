@@ -1,0 +1,110 @@
+<!doctype html>
+<!-- Title + name mockups for the main menu. Open this file directly in a browser (no server needed). -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Title mockups</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, system-ui, sans-serif; color: #3a2e25; min-height: 100vh;
+    background: #3a2a20 url(shots/menu-bg.png) center / cover fixed; }
+  body::before { content: ''; position: fixed; inset: 0; backdrop-filter: blur(6px); background: rgba(40,28,20,.45); z-index: -1; }
+  header { text-align: center; padding: 18px 10px 4px; color: #fff8ec; }
+  header h2 { margin: 0 0 10px; font-size: 18px; font-weight: 700; opacity: .9; }
+  .names { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; max-width: 1100px; margin: 0 auto; }
+  .names button { font: inherit; font-weight: 800; font-size: 14px; border: 0; border-radius: 10px; padding: 8px 14px; cursor: pointer; background: #efe2cc; color: #5a3a24; }
+  .names button.on { background: #f2b134; color: #3a2414; box-shadow: 0 3px 0 #b5651d; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 22px; padding: 22px; max-width: 1500px; margin: 0 auto; }
+  .card { background: #fff8ec; border-radius: 20px; padding: 26px 20px 22px; text-align: center; box-shadow: 0 8px 0 rgba(90,58,36,.35); position: relative; overflow: hidden; }
+  .label { z-index: 5; position: absolute; top: 10px; left: 14px; font-size: 12px; font-weight: 800; letter-spacing: 1px; color: #b5651d; text-transform: uppercase; }
+  .stage { min-height: 210px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .play { display: block; margin: 14px auto 0; font: inherit; font-size: 30px; font-weight: 800; letter-spacing: 2px; padding: 12px 0; width: 280px;
+    border: 0; border-radius: 18px; background: #f2b134; color: #3a2e25; box-shadow: 0 6px 0 #b5651d; }
+
+  /* ---------- A. Cozy sticker: chunky rounded letters, thick outline, extruded, bouncy; cat ears + tail ---------- */
+  .sticker { font-family: 'Arial Rounded MT Bold', 'Nunito', 'Varela Round', system-ui, sans-serif; line-height: .95; }
+  .sticker .ln { display: block; white-space: nowrap; }
+  .sticker .a { font-size: 66px; }
+  .sticker .b { font-size: 50px; margin-top: 4px; }
+  .sticker .ch { display: inline-block; position: relative; -webkit-text-stroke: 9px #4a2a14; paint-order: stroke fill;
+    text-shadow: 0 3px 0 #4a2a14, 0 6px 0 #4a2a14, 0 9px 0 #4a2a14, 0 12px 6px rgba(74,42,20,.35);
+    animation: bob 2.2s ease-in-out infinite; }
+  .sticker .a .ch { color: #ffb347; background: linear-gradient(#ffe08a 10%, #ff9a2e 80%); -webkit-background-clip: text; background-clip: text; }
+  .sticker .b .ch { color: #7cc4bd; }
+  .sticker .ch:nth-child(odd) { --r: -5deg; } .sticker .ch:nth-child(even) { --r: 4deg; }
+  @keyframes bob { 0%, 100% { transform: rotate(var(--r)) translateY(0); } 50% { transform: rotate(var(--r)) translateY(-5px); } }
+  .sticker .ears { position: absolute; left: 50%; top: -6px; width: 0; }
+  .sticker .ears i { position: absolute; top: 0; width: 0; height: 0; border: 13px solid transparent; border-bottom: 22px solid #4a2a14; }
+  .sticker .ears i::after { content: ''; position: absolute; left: -7px; top: 3px; border: 7px solid transparent; border-bottom: 12px solid #ff8fa3; }
+  .sticker .ears i:first-child { left: -30px; transform: rotate(-18deg); } .sticker .ears i:last-child { left: 4px; transform: rotate(18deg); }
+  .sticker .paws { margin-top: 22px; font-size: 18px; letter-spacing: 10px; opacity: .55; }
+
+  /* ---------- B. Neon sign: dark plaque, pink script + cyan tube capitals, flicker ---------- */
+  .neon { background: radial-gradient(ellipse at 50% 40%, #3b2550, #1d1428 75%); border-radius: 16px; padding: 22px 26px 18px; width: 100%;
+    box-shadow: inset 0 0 0 3px #4a3460, inset 0 0 30px rgba(0,0,0,.6); }
+  .neon .a { font-family: 'Snell Roundhand', 'Brush Script MT', cursive; font-weight: 700; font-size: 70px; line-height: 1; color: #fff0f8;
+    text-shadow: 0 0 4px #fff, 0 0 10px #ff4fa3, 0 0 22px #ff4fa3, 0 0 42px #ff2d95, 0 0 70px #ff2d95; transform: rotate(-4deg); }
+  .neon .b { font-family: 'Futura', 'Avenir Next Condensed', sans-serif; font-weight: 500; font-size: 40px; letter-spacing: 9px; color: #eaffff; margin-top: 2px;
+    text-shadow: 0 0 3px #fff, 0 0 8px #4fd8ff, 0 0 18px #4fd8ff, 0 0 36px #1fb8ff; }
+  .neon .flick { animation: flicker 5s infinite; }
+  @keyframes flicker { 0%, 88%, 91%, 94%, 100% { opacity: 1; } 89%, 92.5% { opacity: .25; text-shadow: none; } }
+  .neon .cat { display: block; margin: 0 auto -6px; filter: drop-shadow(0 0 4px #ffd93d) drop-shadow(0 0 10px #ffb000); }
+
+  /* ---------- C. 80s sunset chrome: striped sun, heavy chrome block letters, pink script slapped across ---------- */
+  .sunset { position: relative; padding-top: 6px; }
+  .sunset .sun { position: absolute; left: 50%; top: 50%; width: 190px; height: 190px; transform: translate(-50%, -50%); border-radius: 50%;
+    background: linear-gradient(#ffe45c, #ff9a3c 45%, #ff4f8b 80%);
+    /* solid top half; the bottom half sliced into the classic stripes */
+    -webkit-mask: linear-gradient(#000 0 50%, transparent 50%), repeating-linear-gradient(180deg, #000 0 9px, transparent 9px 14px);
+    mask: linear-gradient(#000 0 50%, transparent 50%), repeating-linear-gradient(180deg, #000 0 9px, transparent 9px 14px); }
+  .sunset .b { position: relative; font-family: 'Impact', 'Futura', 'Arial Black', sans-serif; font-size: 66px; letter-spacing: 2px; line-height: 1; transform: skewX(-6deg);
+    background: linear-gradient(180deg, #ffffff 0%, #cfe0f5 40%, #3c4f6e 50%, #1e2a3c 53%, #8fb0d6 70%, #ffffff 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+    -webkit-text-stroke: 2px #1b1030; filter: drop-shadow(0 4px 0 #1b1030) drop-shadow(0 0 12px rgba(255,79,163,.6)); }
+  .sunset .a { position: relative; z-index: 2; font-family: 'Brush Script MT', 'Snell Roundhand', cursive; font-size: 60px; line-height: .8; color: #ff4fa3; margin-bottom: -18px; margin-right: 80px;
+    transform: rotate(-9deg); -webkit-text-stroke: 1px #fff; text-shadow: 0 3px 0 #7a1050, 0 0 14px rgba(255,79,163,.7); }
+  .sunset .grid-floor { position: relative; height: 26px; width: 300px; margin-top: 6px;
+    background: repeating-linear-gradient(90deg, rgba(255,79,163,.5) 0 2px, transparent 2px 30px), repeating-linear-gradient(0deg, rgba(255,79,163,.5) 0 2px, transparent 2px 8px);
+    transform: perspective(80px) rotateX(40deg); }
+</style>
+</head>
+<body>
+<header>
+  <h2>Pick a name to see it in each style (click the buttons)</h2>
+  <div class="names" id="names"></div>
+</header>
+<div class="grid">
+  <div class="card"><span class="label">A · Cozy sticker</span><div class="stage" id="A"></div><button class="play">▶ PLAY</button></div>
+  <div class="card"><span class="label">B · Neon sign</span><div class="stage" id="B"></div><button class="play">▶ PLAY</button></div>
+  <div class="card"><span class="label">C · 80s sunset chrome</span><div class="stage" id="C"></div><button class="play">▶ PLAY</button></div>
+</div>
+<script>
+  // a = the small/accent line, b = the big line
+  const NAMES = [
+    { a: 'Shed', b: 'Happens' },
+    { a: 'Nine Lives,', b: 'One Mop' },
+    { a: 'Cat-', b: 'astrophe!' },
+    { a: 'Purrfectly', b: 'Spotless' },
+    { a: 'Fur', b: 'Real!' },
+    { a: 'Litter-ally', b: 'Chaos' },
+    { a: 'Clawful', b: 'Mess' },
+    { a: 'Cat', b: 'Cleanup' },
+  ];
+  const catSvg = `<svg class="cat" width="56" height="40" viewBox="0 0 56 40" fill="none" stroke="#fff6c8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 34 C 6 22, 8 10, 12 4 L 19 13 C 24 11, 32 11, 37 13 L 44 4 C 48 10, 50 22, 44 34 Z"/><path d="M21 22 v2 M35 22 v2 M26 28 q2 2 4 0"/><path d="M8 26 h-7 M8 30 h-6 M48 26 h7 M48 30 h6"/></svg>`;
+  const letters = (s) => [...s].map((c) => c === ' ' ? '<span class="ch">&nbsp;</span>' : `<span class="ch">${c}</span>`).join('');
+  function show(i) {
+    const n = NAMES[i];
+    document.querySelectorAll('#names button').forEach((b, j) => b.classList.toggle('on', i === j));
+    // stagger the bounce so the letters wobble like a wave
+    document.getElementById('A').innerHTML = `<div class="sticker"><span class="ln a">${letters(n.a).replace('<span class="ch">', '<span class="ch"><span class="ears"><i></i><i></i></span>')}</span><span class="ln b">${letters(n.b)}</span></div><div class="sticker paws">🐾 🐾 🐾</div>`;
+    document.querySelectorAll('#A .ch').forEach((c, k) => (c.style.animationDelay = `${-k * 0.18}s`));
+    const fl = Math.min(2, n.b.length - 1);
+    document.getElementById('B').innerHTML = `<div class="neon">${catSvg}<div class="a">${n.a}</div><div class="b">${n.b.toUpperCase().slice(0, fl)}<span class="flick">${n.b.toUpperCase()[fl]}</span>${n.b.toUpperCase().slice(fl + 1)}</div></div>`;
+    document.getElementById('C').innerHTML = `<div class="sunset"><div class="sun"></div><div class="a">${n.a}</div><div class="b">${n.b.toUpperCase()}</div><div class="grid-floor"></div></div>`;
+  }
+  document.getElementById('names').innerHTML = NAMES.map((n, i) => `<button>${(n.a + ' ' + n.b).replace('- ', '-')}</button>`).join('');
+  document.querySelectorAll('#names button').forEach((b, i) => (b.onclick = () => show(i)));
+  show(0);
+</script>
+</body>
+</html>

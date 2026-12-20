@@ -3,6 +3,7 @@
 // plants, rugs, interior walls). A level builder gets a kit K and fills in W (see world.js).
 import * as THREE from 'three';
 import { PAL, PI, mat, basic, mesh, at, box, sph, cyl, rand, shade, canvasTex } from './gfx.js';
+import { wantsTouch } from './touch.js';
 
 // wall sides: n = the minZ wall, s = maxZ, w = minX, e = maxX. Local frame for things on a wall: x along it, +z into the room.
 const SIDES = {
@@ -286,7 +287,7 @@ export function makeKit(scene, W) {
     sl.castShadow = true;
     const c = sl.shadow.camera;
     c.left = -7; c.right = 7; c.top = 6; c.bottom = -6; c.near = 0.5; c.far = 20;
-    sl.shadow.mapSize.set(2048, 2048);
+    sl.shadow.mapSize.setScalar(wantsTouch() ? 1024 : 2048); // phones: a quarter of the shadow texels
     sl.shadow.bias = -0.0004;
     sl.shadow.normalBias = 0.02;
     scene.add(sl, sl.target);

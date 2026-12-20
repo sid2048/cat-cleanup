@@ -2,8 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Cat Cleanup</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Purrfectly Spotless</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#3a2a20">
   <link rel="stylesheet" href="src/style.css">
   <script type="importmap">
     { "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
@@ -40,6 +43,14 @@
         '<p>In a terminal, run:</p><p><kbd>cd ~/cat-cleanup &amp;&amp; python3 serve.py</kbd></p>' +
         '<p>then open <a href="http://localhost:8765/">http://localhost:8765/</a></p>';
     }
+  </script>
+  <script>
+    // if a file failed to download (flaky mobile network, overloaded server) the game never starts: offer a retry
+    addEventListener('load', () => setTimeout(() => {
+      if (window.game || location.protocol === 'file:') return;
+      document.getElementById('overlay').style.display = 'flex';
+      document.getElementById('panel').innerHTML = '<h1>Hmm, the game didn\'t load</h1><p>Part of it failed to download.</p><button onclick="location.reload()">Try again</button>';
+    }, 2500));
   </script>
   <script type="module" src="src/main.js"></script>
 </body>
